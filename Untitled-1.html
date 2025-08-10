@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation Audit Report - SPARK (Comprehensive)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        :root {
+            --page-width: 8.5in;
+            --page-height: 11in;
+            --main-padding: 1in;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .page-container {
+            width: var(--page-width);
+            min-height: var(--page-height);
+            margin: 2rem auto;
+            background: white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding: var(--main-padding);
+        }
+        .page-content-wrapper {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding-top: 1in; /* Header space */
+            padding-bottom: 0.75in; /* Footer space */
+        }
+        .report-header, .report-footer {
+            position: absolute;
+            left: var(--main-padding);
+            right: var(--main-padding);
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+        }
+        .report-header {
+            top: 0;
+            height: 1in;
+            justify-content: space-between;
+            border-bottom: 2px solid #e5e7eb;
+            padding: 0.25in 0;
+        }
+        .report-footer {
+            bottom: 0;
+            height: 0.75in;
+            justify-content: flex-end;
+            font-size: 0.875rem;
+            color: #6b7280;
+            border-top: 1px solid #e5e7eb;
+            padding: 0.25in 0;
+        }
+        .spark-logo { width: 100px; }
+        .image-placeholder {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            margin-top: 1.5rem;
+            color: #6b7280;
+            background-color: #f9fafb;
+            cursor: pointer;
+            overflow: hidden;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        h1 { font-size: 1.875rem; font-weight: 700; text-align: center; color: #11182c; margin-bottom: 1.5rem; }
+        h2 { font-size: 1.25rem; font-weight: 600; color: #1f2937; margin-top: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid #d1d5db; padding-bottom: 0.5rem; }
+        h3 { font-size: 1.1rem; font-weight: 600; }
+        .findings-header { display: flex; justify-content: space-between; align-items: center; }
+        .add-row-btn {
+            background-color: #e0e7ff; color: #3730a3; font-size: 0.8rem; padding: 0.25rem 0.5rem; border-radius: 0.25rem; cursor: pointer; font-weight: 500;
+        }
+        .add-row-btn:hover { background-color: #c7d2fe; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        th, td { border: 1px solid #e5e7eb; padding: 0.5rem; text-align: left; vertical-align: top; }
+        th { background-color: #f9fafb; font-weight: 600; }
+        .editable { background-color: #f9fafb; outline: none; padding: 0.5rem; width: 100%; box-sizing: border-box; }
+        .editable:focus { background-color: #eff6ff; box-shadow: 0 0 0 2px #3b82f6; }
+        .compliant-box { width: 1.25rem; height: 1.25rem; border: 1px solid #9ca3af; display: inline-block; vertical-align: middle; cursor: pointer; }
+        .compliant-box.checked::after { content: '✓'; font-size: 1rem; color: #16a34a; display: block; text-align: center; line-height: 1.25rem; font-weight: bold; }
+        .signature-section { margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .signature-box { border-top: 1px solid #6b7280; padding-top: 0.5rem; margin-top: 2rem; min-height: 3rem; }
+        .instructions { background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 0.5rem; padding: 1rem; margin-bottom: 2rem; }
+
+        @media print {
+            body { background-color: white; margin: 0; }
+            .page-container {
+                margin: 0;
+                padding: 1in;
+                box-shadow: none;
+                page-break-after: always;
+            }
+            .no-print { display: none; }
+            .editable { background-color: white !important; border: none !important; }
+            .image-placeholder { background-color: transparent !important; border: 2px solid #ccc !important; }
+            table, th, td { border: 1px solid #cccccc !important; }
+            h1, h2, h3, table, .signature-section, .image-placeholder { page-break-inside: avoid; }
+            tr { page-break-inside: avoid; page-break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="report-wrapper">
+    <!-- Rapor sayfaları JavaScript ile buraya eklenecek -->
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const reportData = {
+        pages: [
+            {
+                isFirstPage: true,
+                title: "Vessel Particulars & Audit Details",
+                content: `
+                    <table>
+                        <tbody>
+                            <tr>
+                                <th class="w-1/4">Vessel Name:</th><td class="w-1/4 editable" contenteditable="true"></td>
+                                <th class="w-1/4">IMO No:</th><td class="w-1/4 editable" contenteditable="true"></td>
+                            </tr>
+                            <tr>
+                                <th>Vessel Type:</th><td class="editable" contenteditable="true">Bulk Carrier / Tanker</td>
+                                <th>Gross Tonnage:</th><td class="editable" contenteditable="true"></td>
+                            </tr>
+                            <tr>
+                                <th>Date of Audit:</th><td class="editable" contenteditable="true"></td>
+                                <th>Deadweight:</th><td class="editable" contenteditable="true"></td>
+                            </tr>
+                            <tr>
+                                <th>Place of Audit:</th><td class="editable" contenteditable="true"></td>
+                                <th>Auditor's Name:</th><td class="editable" contenteditable="true"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <input type="file" id="imageUpload" class="hidden" accept="image/*">
+                    <div class="image-placeholder" id="imagePreview" onclick="document.getElementById('imageUpload').click();">
+                        <div id="imagePlaceholderText">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l-1.586-1.586a2 2 0 010-2.828L14 8" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2z" /></svg>
+                            <p class="mt-2">Gemi resmini eklemek için buraya tıklayın</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "1. Bridge Management & Passage Planning",
+                content: `
+                    <table>
+                        <thead><tr><th>Check Point</th><th class="w-20 text-center">Compliant</th><th class="w-20 text-center">Not Compliant</th><th>Notes / Evidence</th></tr></thead>
+                        <tbody>
+                            <tr><td colspan="4" class="font-bold bg-gray-50">1.1. Passage Plan Appraisal</td></tr>
+                            <tr><td>a) Is a detailed berth-to-berth passage plan prepared for the intended voyage?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>b) Does the plan incorporate all relevant information from nautical charts and publications?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>c) Are Under Keel Clearance (UKC) calculations performed and documented?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>d) Are contingency plans, including abort points and safe anchorages, identified?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td colspan="4" class="font-bold bg-gray-50">1.2. Passage Plan Execution & Monitoring</td></tr>
+                            <tr><td>a) Is the vessel's position being fixed by at least two independent methods?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>b) Is Parallel Indexing being used in coastal and confined waters?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>c) Is the plan approved by the Master and briefed to the entire bridge team?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td colspan="4" class="font-bold bg-gray-50">1.3. Bridge Team Management</td></tr>
+                            <tr><td>a) Is there a clear understanding of the roles and responsibilities within the bridge team?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>b) Is the Master/Pilot information exchange conducted and documented?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>c) Are pre-arrival, pre-departure, and pilotage checklists being used effectively?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            {
+                title: "2. Navigational Equipment",
+                content: `
+                    <table>
+                        <thead><tr><th>Check Point</th><th class="w-20 text-center">Compliant</th><th class="w-20 text-center">Not Compliant</th><th>Notes / Evidence</th></tr></thead>
+                        <tbody>
+                            <tr><td colspan="4" class="font-bold bg-gray-50">2.1. ECDIS</td></tr>
+                            <tr><td>a) Are the primary and backup ECDIS systems fully operational?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>b) Are the correct safety parameters (e.g., safety contour, safety depth) set?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>c) Do officers demonstrate proficiency in using all major functions?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td colspan="4" class="font-bold bg-gray-50">2.2. Radar / ARPA</td></tr>
+                            <tr><td>a) Are both radars (X and S-Band) operational and performance checked?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>b) Are controls for gain, sea, and rain clutter used correctly?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td colspan="4" class="font-bold bg-gray-50">2.3. Other Equipment</td></tr>
+                            <tr><td>a) Is the BNWAS operational and tested?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>b) Is the VDR/S-VDR operational and is the annual certificate available?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>c) Are gyro and magnetic compass errors checked and recorded?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            {
+                title: "3. Publications, Records & Emergency Preparedness",
+                content: `
+                    <h2>3.1. Charts & Publications</h2>
+                    <table>
+                        <thead><tr><th>Check Point</th><th class="w-20 text-center">Compliant</th><th class="w-20 text-center">Not Compliant</th><th>Notes / Evidence</th></tr></thead>
+                        <tbody>
+                            <tr><td>a) Are all required nautical charts and publications for the intended voyage on board and corrected?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                        </tbody>
+                    </table>
+                    <h2 class="mt-8">3.2. Emergency Preparedness</h2>
+                     <table>
+                        <thead><tr><th>Check Point</th><th class="w-20 text-center">Compliant</th><th class="w-20 text-center">Not Compliant</th><th>Notes / Evidence</th></tr></thead>
+                        <tbody>
+                            <tr><td>a) Are steering gear tests and emergency steering drills conducted as required?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td>b) Are bridge team members familiar with actions for man overboard, and steering failure?</td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="text-center"><div class="compliant-box mx-auto"></div></td><td class="editable" contenteditable="true"></td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            {
+                title: "4. Audit Summary & Findings",
+                content: `
+                    <div class="findings-header">
+                        <h3>4.1. Non-Conformity List</h3>
+                        <span class="add-row-btn no-print" onclick="addRow('nc-table', 'NC')">[ + ] Satır Ekle</span>
+                    </div>
+                    <table class="mt-2">
+                        <thead><tr><th class="w-20">Ref. No.</th><th>Details of Non-Conformity & Evidence</th><th class="w-1/4">Requirement Reference</th></tr></thead>
+                        <tbody id="nc-table">
+                            <tr><td class="editable" contenteditable="true">NC-01</td><td class="editable" contenteditable="true"></td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td class="editable" contenteditable="true">NC-02</td><td class="editable" contenteditable="true"></td><td class="editable" contenteditable="true"></td></tr>
+                        </tbody>
+                    </table>
+                    <div class="findings-header mt-6">
+                        <h3>4.2. Observation List</h3>
+                        <span class="add-row-btn no-print" onclick="addRow('obs-table', 'OBS')">[ + ] Satır Ekle</span>
+                    </div>
+                    <table class="mt-2">
+                        <thead><tr><th class="w-20">Ref. No.</th><th>Details of Observation & Recommendation</th></tr></thead>
+                        <tbody id="obs-table">
+                            <tr><td class="editable" contenteditable="true">OBS-01</td><td class="editable" contenteditable="true"></td></tr>
+                            <tr><td class="editable" contenteditable="true">OBS-02</td><td class="editable" contenteditable="true"></td></tr>
+                        </tbody>
+                    </table>
+                    <div class="signature-section">
+                        <div><p class="font-semibold">Auditor's Acknowledgement:</p><div class="signature-box editable" contenteditable="true"></div></div>
+                        <div><p class="font-semibold">Master's Acknowledgement:</p><div class="signature-box editable" contenteditable="true"></div></div>
+                    </div>
+                `
+            }
+        ]
+    };
+
+    const wrapper = document.getElementById('report-wrapper');
+
+    reportData.pages.forEach((pageData, index) => {
+        const page = document.createElement('div');
+        page.className = 'page-container';
+        page.id = `page-${index + 1}`;
+
+        let headerHtml = `
+            <div class="report-header">
+                <div><svg class="spark-logo" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sparkGradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" /><stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" /></linearGradient></defs><text x="0" y="28" font-family="Inter, sans-serif" font-size="24" font-weight="bold" fill="url(#sparkGradient)">SPARK</text><path d="M 85 10 L 90 20 L 100 20 L 92 28 L 95 38 L 87 31 L 80 38 L 82 28 L 75 20 L 85 20 Z" fill="#fbbf24"/></svg></div>
+                <div class="text-center font-semibold text-lg editable header-vessel-name" contenteditable="true">Vessel Name: [Gemi Adını Girin]</div>
+                <div class="text-right font-semibold text-gray-700 editable header-issue-date" contenteditable="true">Issue Date: [Tarihi Girin]</div>
+            </div>
+        `;
+
+        let contentHtml = `<div class="page-content-wrapper">`;
+        if (pageData.isFirstPage) {
+            contentHtml += `
+                <div class="instructions no-print">
+                    <h3 class="font-bold">Kullanım Talimatları</h3>
+                    <p>1. Gerekli alanları doldurun. Başlıktaki Gemi Adı ve Tarih diğer sayfalara otomatik yansır.<br>
+                    2. Gemi resmini yüklemek için aşağıdaki alana tıklayın.<br>
+                    3. Bulgular bölümünde satır eklemek için "[ + ] Satır Ekle" butonlarını kullanın.<br>
+                    4. Doldurma işlemi bitince, <strong>Ctrl+P</strong> ile PDF olarak kaydedin.</p>
+                </div>
+                <h1>NAVIGATION AUDIT REPORT</h1>
+            `;
+        }
+        
+        // For pages that don't start with h2, we add it here
+        if (!pageData.content.includes("<h2>")) {
+            contentHtml += `<h2>${pageData.title}</h2>`;
+        }
+        
+        contentHtml += `${pageData.content}</div>`;
+        
+        let footerHtml = `<div class="report-footer">Page ${index + 1} of ${reportData.pages.length}</div>`;
+
+        page.innerHTML = headerHtml + contentHtml + footerHtml;
+        wrapper.appendChild(page);
+    });
+
+    // --- Event Listeners ---
+    const imageUpload = document.getElementById('imageUpload');
+    if (imageUpload) {
+        imageUpload.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imagePreview = document.getElementById('imagePreview');
+                    imagePreview.innerHTML = ''; // Clear placeholder
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    imagePreview.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    document.querySelectorAll('.compliant-box').forEach(box => {
+        box.addEventListener('click', function() {
+            const parentRow = this.closest('tr');
+            parentRow.querySelectorAll('.compliant-box').forEach(b => {
+                if (b !== this) b.classList.remove('checked');
+            });
+            this.classList.toggle('checked');
+        });
+    });
+
+    const allVesselNameFields = document.querySelectorAll('.header-vessel-name');
+    const allIssueDateFields = document.querySelectorAll('.header-issue-date');
+    function syncFields(sourceElement, targetElements) {
+        const newText = sourceElement.textContent;
+        targetElements.forEach(target => {
+            if (target !== sourceElement) target.textContent = newText;
+        });
+    }
+    allVesselNameFields.forEach(field => field.addEventListener('input', () => syncFields(field, allVesselNameFields)));
+    allIssueDateFields.forEach(field => field.addEventListener('input', () => syncFields(field, allIssueDateFields)));
+});
+
+// --- Dynamic Row Function ---
+function addRow(tableId, prefix) {
+    const tableBody = document.getElementById(tableId);
+    const rowCount = tableBody.rows.length;
+    const newRow = tableBody.insertRow(rowCount);
+    const newNumber = (rowCount + 1).toString().padStart(2, '0');
+
+    if (prefix === 'NC') {
+        newRow.innerHTML = `
+            <td class="editable" contenteditable="true">${prefix}-${newNumber}</td>
+            <td class="editable" contenteditable="true"></td>
+            <td class="editable" contenteditable="true"></td>
+        `;
+    } else { // OBS
+        newRow.innerHTML = `
+            <td class="editable" contenteditable="true">${prefix}-${newNumber}</td>
+            <td class="editable" contenteditable="true"></td>
+        `;
+    }
+}
+</script>
+
+</body>
+</html>
